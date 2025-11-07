@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KDK Final Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @keyframes zoomInFade {
+      0% { transform: scale(.6); opacity: 0; }
+      60% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes floaty {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+      100% { transform: translateY(0); }
+    }
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+      100% { transform: translateX(0); }
+    }
+    .zoom-in-fade { animation: zoomInFade 900ms cubic-bezier(.2,.9,.2,1) both; }
+    .floaty { animation: floaty 3s ease-in-out infinite; }
+    .shake { animation: shake 700ms ease; }
+    .glow { box-shadow: 0 6px 30px rgba(99,102,241,0.25), 0 0 18px rgba(236,72,153,0.08); transform: scale(1.03); }
+    .tile { transition: transform 450ms, opacity 450ms; will-change: transform, opacity; }
+    .big-letter { font-size: 54px; }
+    @media (max-width:640px) { .tile { height: 58px; width: 58px; font-size: 20px; } .big-letter { font-size: 42px; } }
+    @media (min-width:641px) { .tile { height: 72px; width: 72px; font-size: 24px; } .big-letter { font-size: 54px; } }
+    .overlayMsg { pointer-events: none; transition: opacity 360ms ease; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-black text-slate-100 font-sans">
+  <!-- Intro -->
+  <div id="intro" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80">
+    <div class="text-center space-y-4">
+      <div class="mx-auto w-36 h-36 rounded-2xl bg-gradient-to-br from-indigo-600 to-pink-500 flex items-center justify-center text-3xl font-extrabold shadow-2xl zoom-in-fade">
+       Hi i am. KDK
+      </div>
+      <div class="text-2xl font-semibold opacity-90 zoom-in-fade">KDK Interactive Demo</div>
+      <div class="text-sm text-slate-300">Welcome — demo only. Auto-transitioning to the game...</div>
+    </div>
+  </div>
+
+  <div id="app" class="max-w-5xl mx-auto p-6 pt-20">
+    <header class="fixed top-6 left-1/2 -translate-x-1/2 z-40">
+      <div class="px-4 py-2 rounded-xl bg-white/6 backdrop-blur-sm border border-white/6 flex items-center gap-3">
+        <div class="w-10 h-10 bg-white/10 rounded-md flex items-center justify-center font-bold">KDK</div>
+        <div class="text-sm font-semibold">KDK Demo</div>
+      </div>
+    </header>
+    <main class="mt-6">
+      <div class="bg-gradient-to-br from-slate-800/60 to-slate-900/40 rounded-2xl p-5 md:p-6 shadow-xl border border-gray-700">
+        <div class="md:flex md:gap-6">
+          <!-- Board -->
+          <section class="flex-1 mb-5 md:mb-0">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-lg md:text-xl font-semibold">Letter Board</h2>
+              <div class="text-sm text-slate-400">Plays: <span id="plays" class="font-mono">0</span></div>
+            </div>
+            <div id="boardWrapper" class="relative bg-gradient-to-b from-black/40 to-white/2 rounded-xl p-4 min-h-[260px] border border-gray-700">
+              <div id="overlay" class="absolute inset-0 flex items-center justify-center overlayMsg opacity-0">
+                <div id="overlayBox" class="text-center p-6 rounded-2xl bg-black/70 border border-white/10">
+                  <div id="overlayText" class="text-4xl font-extrabold">WIN</div>
+                  <div id="overlaySub" class="mt-2 text-sm text-slate-300">You got AAAA</div>
+                </div>
+              </div>
+              <div id="board" class="grid grid-cols-6 gap-3 justify-center items-center place-items-center"></div>
+            </div>
+            <div class="mt-3 text-sm text-slate-400">
+              <strong>Flow:</strong> 3x LOSS → 4th click is WIN (visual demo).
+            </div>
+          </section>
+
+          <!-- Controls -->
+          <aside class="md:w-[320px]">
+            <div class="bg-white/3 p-4 rounded-xl border border-white/6">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <div class="text-xs text-slate-300">Wallet (demo)</div>
+                  <div id="balance" class="text-2xl font-bold">$10.00</div>
+                </div>
+                <button id="addBtn" class="px-3 py-2 bg-emerald-500 rounded-lg text-sm font-semibold hover:brightness-95">Add $5</button>
+              </div>
+              <label class="text-xs text-slate-300">Stake $ (demo)</label>
+              <input id="stake" type="number" min="1" value="1" class="w-full mt-2 mb-3 bg-black/30 border border-white/6 rounded-md px-3 py-2 text-lg font-mono" />
+              <div class="flex gap-3">
+                <button id="playBtn" class="flex-1 bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded-lg font-semibold">Play</button>
+                <button id="resetBtn" class="w-20 bg-gray-700 hover:bg-gray-600 px-3 py-2 rounded-lg">Reset</button>
+              </div>
+              <div class="mt-4 text-sm text-slate-400">
+                <div>Cycle: <span id="cycle" class="font-mono">0</span> / 4 (3 losses then win)</div>
+                <div class="mt-2">Last result: <span id="last" class="font-mono">—</span></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+      <footer class="mt-4 text-xs text-slate-500 text-center">
+        Demo only — no real money transfers. Save & refresh persistence via localStorage. 
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const intro = document.getElementById('intro');
+    const board = document.getElementById('board');
+    const overlay = document.getElementById('overlay');
+    const overlayText = document.getElementById('overlayText');
+    const overlaySub = document.getElementById('overlaySub');
+    const playsEl = document.getElementById('plays');
+    const cycleEl = document.getElementById('cycle');
+    const lastEl = document.getElementById('last');
+    const balanceEl = document.getElementById('balance');
+    const stakeInput = document.getElementById('stake');
+    const playBtn = document.getElementById('playBtn');
+    const addBtn = document.getElementById('addBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const KEY = 'kdk_demo_final_state';
+    const defaultState = { balance:10, plays:0, cycle:0 };
+    let state = loadState();
+    function saveState(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+    function loadState(){ try { const raw=localStorage.getItem(KEY); if(!raw) return {...defaultState}; return {...defaultState,...JSON.parse(raw)}; } catch(e){ return {...defaultState}; } }
+
+    const LETTERS="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    function randLetter(){ return LETTERS[Math.floor(Math.random()*LETTERS.length)]; }
+
+    function getColsForWidth(){ const w=window.innerWidth; if(w<480)return 4;if(w<768)return 5;if(w<1024)return 6;return 7; }
+
+    function buildBoard(randomize=true){
+      board.innerHTML='';
+      const cols=getColsForWidth();
+      board.style.gridTemplateColumns=`repeat(${cols}, minmax(0,1fr))`;
+      const rows=(cols<=4?4:5);
+      const total=cols*rows;
+      for(let i=0;i<total;i++){
+        const t=document.createElement('div');
+        t.className='tile rounded-lg bg-white/5 flex items-center justify-center font-bold text-white/90 select-none';
+        t.textContent=randomize?randLetter():'';
+        t.style.transform=`rotate(${(Math.random()-0.5)*8}deg) translateY(${(Math.random()-0.5)*6}px)`;
+        board.appendChild(t);
+      }
+    }
+
+    function showOverlay(type,message,sub=null){
+      overlayText.textContent=type;
+      overlayText.className=(type==='WIN')?'text-5xl font-extrabold text-amber-300':'text-4xl font-extrabold text-rose-400';
+      overlaySub.textContent=sub||'';
+      overlay.style.transition='opacity 260ms ease';
+      overlay.style.opacity='1';
+    }
+    function hideOverlay(){ overlay.style.opacity='0'; }
+    function overlayBoxPulse(){ const box=document.getElementById('overlayBox'); box.classList.add('glow'); setTimeout(()=>box.classList.remove('glow'),900); }
+
+    function doPlay(){
+      const stake=Math.max(1,Math.floor(Number(stakeInput.value)||1));
+      if(stake>state.balance){ alert('Insufficient demo balance. Click "Add $5" to top-up demo wallet.'); return; }
+      state.balance=+(state.balance-stake).toFixed(2);
+      state.plays+=1;
+      state.cycle=(state.cycle%4)+1;
+      saveState(); refreshUI();
+
+      const tiles=Array.from(board.querySelectorAll('.tile'));
+      tiles.forEach((t,i)=>{ const dx=(Math.random()-0.5)*12; const dy=(Math.random()-0.5)*10; const rot=(Math.random()-0.5)*18; t.style.transform=`translate(${dx}px,${dy}px) rotate(${rot}deg)`; });
+
+      if(state.cycle<4){
+        lastEl.textContent='LOSS';
+        overlayText.textContent='LOSS';
+        overlayText.className='text-4xl font-extrabold text-rose-400';
+        overlaySub.textContent=`Attempt ${state.cycle} of 4`;
+        overlay.style.opacity='1';
+        board.classList.add('shake');
+        setTimeout(()=>{ board.classList.remove('shake'); hideOverlay(); },700);
+        setTimeout(()=>{ tiles.forEach(t=>{if(Math.random()<0.22)t.textContent=randLetter();}); },350);
+      } else {
+        lastEl.textContent='WIN';
+        const letter=randLetter();
+        board.innerHTML='';
+        const cols=getColsForWidth();
+        const totalTiles=cols*4;
+        for(let i=0;i<totalTiles;i++){
+          const t=document.createElement('div');
+          t.className='tile rounded-lg bg-white/5 flex items-center justify-center font-bold text-white/90 select-none';
+          if(i>=cols && i<cols+4){
+            t.textContent=letter;
+            t.classList.add('big-letter','bg-amber-500/30','text-amber-300','font-extrabold');
+          } else { t.textContent=randLetter(); }
+          board.appendChild(t);
+        }
+        showOverlay('WIN',`WIN`,`You matched ${letter}${letter}${letter}${letter}!`);
+        const reward=+(stake*2).toFixed(2);
+        state.balance=+(state.balance+reward).toFixed(2);
+        saveState(); refreshUI();
+        setTimeout(()=>{ hideOverlay(); setTimeout(()=>buildBoard(),1500); },1400);
+      }
+      saveState(); refreshUI();
+    }
+
+    function refreshUI(){
+      balanceEl.textContent=`$${Number(state.balance).toFixed(2)}`;
+      playsEl.textContent=state.plays;
+      cycleEl.textContent=state.cycle;
+    }
+
+    addBtn.addEventListener('click',()=>{ state.balance=+(state.balance+5).toFixed(2); saveState(); refreshUI(); alert('$5 demo added'); });
+    playBtn.addEventListener('click',()=>{ playBtn.disabled=true; setTimeout(()=>playBtn.disabled=false,900); doPlay(); });
+    resetBtn.addEventListener('click',()=>{ if(confirm('Reset demo state?')){ state={...defaultState}; saveState(); buildBoard(); refreshUI(); } });
+
+    let resizeTimer=null;
+    window.addEventListener('resize',()=>{ clearTimeout(resizeTimer); resizeTimer=setTimeout(()=>{ buildBoard(); },180); });
+
+    function init(){ buildBoard(); refreshUI(); setTimeout(()=>{ intro.style.transition='opacity 400ms ease, transform 400ms ease'; intro.style.opacity='0'; intro.style.transform='translateY(-10px)'; setTimeout(()=>intro.style.display='none',480); },2600); }
+    init();
+  </script>
+</body>
+</html>
